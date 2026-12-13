@@ -436,11 +436,12 @@ curl -fsSL https://xxrthscrclz.github.io/KluZTD/install.sh | bash</code></pre>
       <div class="note danger"><strong>둘째 줄은 KluZTD 데이터(할 일)도 지웁니다</strong>아직 아무것도 안 적은 맥이면 괜찮지만, 쓰던 맥이라면 먼저 <code>~/Library/Application Support/KluZTD/kluztd.json</code> 을 다른 곳에 복사해 두세요 (<a href="#data">데이터 · 백업</a>).</div>
 
       <h3 id="diagnose">그래도 안 열리면 — 원인 확인</h3>
-      <p>터미널에 아래를 붙여 넣고, 나온 화면을 캡처해서 보내 주세요. macOS 버전, 칩 종류, 앱이 안 열릴 때 내는 실제 오류가 나옵니다. 글자가 어느 정도 나오면 <kbd>Ctrl</kbd> <kbd>C</kbd> 로 멈춥니다.</p>
+      <p>앱을 한 번 열어 보고(안 열려도 됨) 강제 종료한 뒤, 터미널에 아래를 붙여 넣고 나온 화면을 캡처해서 보내 주세요. macOS 버전, 칩 종류, 앱이 어디까지 시작했는지가 나옵니다.</p>
 <pre><code>sw_vers -productVersion; uname -m
 xattr -l /Applications/KluZTD.app
 codesign --verify --deep --strict /Applications/KluZTD.app &amp;&amp; echo SIG_OK
-/Applications/KluZTD.app/Contents/MacOS/KluZTD</code></pre>
+cat ~/Library/Logs/KluZTD/main.log</code></pre>
+      <p style="color:var(--muted);font-size:.88rem">마지막 줄은 앱이 시작하면서 남긴 기록입니다 (2.0.1 부터). 한 번 열어 보려고 시도한 <b>뒤에</b> 실행하세요 — 어느 단계에서 멈췄는지 나옵니다. 윈도우는 <code>%APPDATA%\KluZTD\logs\main.log</code>.</p>
     </section>
 
     <footer>

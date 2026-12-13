@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 
 import { app, BrowserWindow, dialog, Menu, session, shell } from 'electron';
@@ -14,6 +15,48 @@ import { createDataApi } from '../server/dataApi';
  *              Windows %APPDATA%\KluZTD\kluztd.json   (KLUZTD_DATA_FILE 로 변경 가능)
  *   백업은 같은 폴더의 backups/ 에 하루 한 번.
  */
+
+/**
+ * 시작 기록 — 다른 컴퓨터에서 안 열릴 때 어디서 멈췄는지 보려고.
+ * macOS ~/Library/Logs/KluZTD/main.log, Windows %APPDATA%\KluZTD\logs\main.log (실행마다 새로 씀)
+ */
+const LOG_FILE =
+  process.platform === 'darwin'
+    ? path.join(os.homedir(), 'Library/Logs/KluZTD/main.log')
+    : path.join(process.env.APPDATA ?? os.homedir(), 'KluZTD/logs/main.log');
+let logStarted = false;
+function log(msg: string) {
+  const line = `${new Date().toISOString()} ${msg}\n`;
+  try {
+    fs.mkdirSync(path.dirname(LOG_FILE), { recursive: true });
+    if (logStarted) fs.appendFileSync(LOG_FILE, line);
+    else fs.writeFileSync(LOG_FILE, line);
+    logStarted = true;
+  } catch {
+    /* 기록 실패는 무시 */
+  }
+  process.stdout.write(line);
+}
+process.on('uncaughtException', (err) => log(`uncaughtException ${err?.stack ?? err}`));
+process.on('unhandledRejection', (err) => log(`unhandledRejection ${String(err)}`));
+
+/** 기다리되 ms 가 지나면 그냥 넘어간다 (한 단계가 끝나지 않아 창이 영영 안 뜨는 일 방지) */
+function withTimeout<T>(p: Promise<T>, ms: number, what: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    p.finally(() => clearTimeout(timer)),
+    new Promise<void>((resolve) => {
+      timer = setTimeout(() => {
+        log(`${what}: ${ms}ms 안에 안 끝나서 건너뜀`);
+        resolve();
+      }, ms);
+    }),
+  ]);
+}
+
+log(`start v${app.getVersion()} electron ${process.versions.electron} ${process.platform} ${os.release()} ${process.arch}`);
+// 암호를 저장하지 않으므로 키체인을 쓰지 않는다 — 키체인 확인 창에 막혀 '응답 없음' 이 되는 걸 피함
+app.commandLine.appendSwitch('use-mock-keychain');
 
 const PORT = Number(process.env.KLUZTD_APP_PORT) || 47321;
 const HOST = '127.0.0.1';
@@ -89,7 +132,20 @@ function createWindow() {
     },
   });
 
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => {
+    log('ready-to-show');
+    win.show();
+  });
+  // 화면 준비 신호가 안 와도 4초 뒤엔 창을 보여 준다
+  setTimeout(() => {
+    if (!win.isDestroyed() && !win.isVisible()) {
+      log('ready-to-show 안 옴 → 강제로 표시');
+      win.show();
+    }
+  }, 4000);
+  win.webContents.on('did-finish-load', () => log('did-finish-load'));
+  win.webContents.on('did-fail-load', (_e, code, desc, url) => log(`did-fail-load ${code} ${desc} ${url}`));
+  win.webContents.on('render-process-gone', (_e, d) => log(`render-process-gone ${d.reason} ${d.exitCode}`));
 
   // 앱 밖 링크는 기본 브라우저로
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -138,9 +194,13 @@ function buildMenu() {
   );
 }
 
+app.on('child-process-gone', (_e, d) => log(`child-process-gone ${d.type} ${d.reason} ${d.exitCode}`));
+
 if (!app.requestSingleInstanceLock()) {
+  log('이미 실행 중인 KluZTD 가 있어 그쪽으로 넘기고 종료');
   app.quit();
 } else {
+  log('single-instance lock ok');
   app.on('second-instance', () => {
     const [win] = BrowserWindow.getAllWindows();
     if (win) {
@@ -150,10 +210,13 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   void app.whenReady().then(async () => {
+    log('app ready');
     const distDir = path.join(app.getAppPath(), 'dist');
     try {
       await startServer(distDir);
+      log(`server ${ORIGIN} data=${dataFile()}`);
     } catch (err) {
+      log(`server error ${String(err)}`);
       dialog.showErrorBox(
         'KluZTD',
         `로컬 서버를 열지 못했습니다 (포트 ${PORT}).\n다른 프로그램이 쓰고 있는지 확인하세요.\n\n${String(err)}`,
@@ -162,9 +225,15 @@ if (!app.requestSingleInstanceLock()) {
       return;
     }
     // 예전 빌드가 남긴 서비스워커·캐시를 지워 항상 지금 앱에 든 화면을 띄운다
-    await session.defaultSession.clearStorageData({ origin: ORIGIN, storages: ['serviceworkers', 'cachestorage'] });
+    await withTimeout(
+      session.defaultSession.clearStorageData({ origin: ORIGIN, storages: ['serviceworkers', 'cachestorage'] }),
+      3000,
+      'clearStorageData',
+    );
+    log('storage cleared');
     buildMenu();
     createWindow();
+    log('window created');
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
