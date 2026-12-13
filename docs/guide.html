@@ -133,7 +133,8 @@
     <ol>
       <li><a href="#start">시작하기</a>
         <ol>
-          <li><a href="#download">바로 다운로드</a></li>
+          <li><a href="#download">맥: 한 줄 설치</a></li>
+          <li><a href="#download-file">파일로 다운로드</a></li>
           <li><a href="#need">준비물</a></li>
           <li><a href="#clone">저장소에서 설치</a></li>
           <li><a href="#app">터미널로 빌드 (맥)</a></li>
@@ -177,7 +178,12 @@
       <h2><span class="num">1</span>시작하기</h2>
       <p>KluZTD 는 서버나 계정이 없습니다. 내 컴퓨터에 앱으로 설치해서 쓰고, 데이터도 내 컴퓨터에만 저장됩니다. 설치 방법은 두 가지예요.</p>
 
-      <h3 id="download">바로 다운로드 (가장 쉬움)</h3>
+      <h3 id="download">맥: 터미널에 한 줄 (추천)</h3>
+      <p><b>터미널</b> 앱(Spotlight 에서 «터미널» 검색)을 열고 아래 한 줄을 붙여 넣은 뒤 <kbd>Enter</kbd>. 최신 앱을 받아 응용 프로그램 폴더에 설치하고 바로 엽니다. git·Node 같은 건 필요 없고, 보안 경고도 뜨지 않아요.</p>
+<pre><code>curl -fsSL https://xxrthscrclz.github.io/KluZTD/install.sh | bash</code></pre>
+      <p style="color:var(--muted);font-size:.88rem">Apple 칩 / Intel 은 알아서 고릅니다. 새 버전이 나오면 같은 줄을 다시 실행하면 업데이트돼요 (데이터는 그대로). 맥 암호를 물으면 입력하세요 (화면에 안 보이는 게 정상).</p>
+
+      <h3 id="download-file">파일로 다운로드</h3>
       <div class="dl">
         <a class="primary" href="https://github.com/xxrthscrclz/KluZTD/releases/latest/download/KluZTD-mac-arm64.dmg"><b>macOS · Apple 칩</b><small>M1 이후 맥 (2020~)</small></a>
         <a href="https://github.com/xxrthscrclz/KluZTD/releases/latest/download/KluZTD-mac-x64.dmg"><b>macOS · Intel</b><small>2020년 이전 맥</small></a>
@@ -186,7 +192,8 @@
       <p style="color:var(--muted);font-size:.88rem">내 맥이 어느 쪽인지는  메뉴 → <b>이 Mac에 관하여</b> 의 «칩» 이 Apple M… 이면 Apple 칩입니다. 모든 버전: <a href="https://github.com/xxrthscrclz/KluZTD/releases">Releases</a></p>
       <ol class="steps">
         <li><strong>맥</strong> — 받은 <code>.dmg</code> 를 열고 <b>KluZTD</b> 를 옆의 <b>Applications</b> 폴더로 끌어다 놓기.</li>
-        <li><strong>맥 처음 실행</strong> — 애플 인증(유료 개발자 서명)을 받지 않은 앱이라 «확인할 수 없습니다» 창이 뜹니다. <b>완료</b>를 누른 뒤 <b>시스템 설정 → 개인정보 보호 및 보안</b> 맨 아래의 <b>그래도 열기</b>. 한 번만 하면 됩니다.</li>
+        <li><strong>맥 처음 실행</strong> — 애플 인증(유료 개발자 서명)을 받지 않은 앱이라 macOS 가 막습니다. «확인할 수 없습니다» 창이면 <b>완료</b> → <b>시스템 설정 → 개인정보 보호 및 보안</b> 맨 아래 <b>그래도 열기</b>. «손상되었습니다» 라고 나오거나 그래도 안 열리면 터미널에 아래 한 줄 (또는 위의 <a href="#download">한 줄 설치</a>):
+<pre><code>xattr -dr com.apple.quarantine /Applications/KluZTD.app</code></pre></li>
         <li><strong>윈도우</strong> — 받은 <code>.exe</code> 실행. «Windows의 PC 보호» 파란 창이 뜨면 <b>추가 정보 → 실행</b>.</li>
       </ol>
 
@@ -223,7 +230,7 @@ cd KluZTD</code></pre></li>
 ditto release/mac*/KluZTD.app /Applications/KluZTD.app</code></pre>
           이제 Launchpad · Spotlight 에서 <b>KluZTD</b> 로 실행합니다. Dock 에 두려면 실행 중인 아이콘 우클릭 → 옵션 → Dock 에 유지.</li>
       </ol>
-      <div class="note info"><strong>설치 파일(DMG)로 나눠 주고 싶다면</strong><code>pnpm app:dmg</code> → <code>release/KluZTD-mac-arm64.dmg</code>, <code>KluZTD-mac-x64.dmg</code>. 받은 사람은 처음 한 번 <b>그래도 열기</b>가 필요합니다 (<a href="#download">바로 다운로드</a> 참고).</div>
+      <div class="note info"><strong>설치 파일(DMG)로 나눠 주고 싶다면</strong><code>pnpm app:dmg</code> → <code>release/KluZTD-mac-arm64.dmg</code>, <code>KluZTD-mac-x64.dmg</code>. 받은 사람은 처음 한 번 <b>그래도 열기</b>가 필요합니다 (<a href="#download-file">파일로 다운로드</a> 참고).</div>
 
       <h3 id="windows">터미널로 빌드 (윈도우)</h3>
       <p>맥과 같은 앱입니다. 설치 파일(<code>KluZTD-Windows-Setup.exe</code>)을 만들어 실행하면 시작 메뉴와 바탕화면에 <b>KluZTD</b> 가 생기고, 그다음부터는 더블클릭으로 바로 열립니다. pnpm 이나 Node 는 설치 파일을 <b>만들 때만</b> 필요하고, 쓰는 사람은 필요 없습니다.</p>
@@ -389,7 +396,8 @@ pnpm dev          <span class="c"># http://localhost:5173 — 코드 고치면 �
     <section id="update">
       <h2><span class="num">7</span>업데이트</h2>
       <ul>
-        <li><b>다운로드로 설치했다면</b> — <a href="#download">바로 다운로드</a>에서 새 파일을 받아 같은 방법으로 설치(맥은 Applications 에 덮어쓰기).</li>
+        <li><b>한 줄로 설치했다면</b> — 같은 줄을 다시 실행.</li>
+        <li><b>파일로 받았다면</b> — <a href="#download-file">파일로 다운로드</a>에서 새 파일을 받아 같은 방법으로 설치(맥은 Applications 에 덮어쓰기).</li>
         <li><b>저장소로 설치했다면</b> — <code>git pull</code> 후 <code>KluZTD 앱 설치.command</code>(윈도우 <code>.cmd</code>)를 다시 더블클릭. 켜져 있는 앱은 알아서 끄고 바꿉니다.</li>
       </ul>
       <p>데이터는 앱 밖(맥 <code>~/Library/Application Support/KluZTD</code>, 윈도우 <code>%APPDATA%\KluZTD</code>)에 있어서 앱을 덮어써도 그대로입니다.</p>
