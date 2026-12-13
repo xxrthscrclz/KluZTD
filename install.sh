@@ -42,6 +42,8 @@ if pgrep -f "KluZTD.app/Contents/MacOS/KluZTD$" >/dev/null 2>&1; then
     sleep 0.5
   done
 fi
+# 응답 없이 멈춰 있는 예전 실행이 남아 있으면 새로 열어도 그쪽으로 넘어가 버린다 — 강제로 정리
+pkill -9 -f "KluZTD.app/Contents/" >/dev/null 2>&1 || true
 
 echo "▶ $APP 에 설치"
 SUDO=""
