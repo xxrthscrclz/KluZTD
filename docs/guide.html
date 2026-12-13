@@ -159,6 +159,7 @@
       <li><a href="#data">데이터 · 백업</a></li>
       <li><a href="#update">업데이트</a></li>
       <li><a href="#trouble">문제 해결</a></li>
+      <li><a href="#reinstall">맥: 깨끗하게 다시 설치</a></li>
     </ol>
   </nav>
 
@@ -408,7 +409,8 @@ pnpm dev          <span class="c"># http://localhost:5173 — 코드 고치면 �
       <h2><span class="num">8</span>문제 해결</h2>
       <div class="tablewrap"><table>
         <tr><th>증상</th><th>해결</th></tr>
-        <tr><td>맥: Dock 에서 튀기만 하고 안 열림 / «확인할 수 없습니다» / «손상되었기 때문에 열 수 없습니다»</td><td>애플 인증을 받지 않은 앱이라 그렇습니다. <b>시스템 설정 → 개인정보 보호 및 보안</b> 맨 아래 <b>그래도 열기</b>. 그래도 안 되면 터미널에서<br><code>xattr -dr com.apple.quarantine /Applications/KluZTD.app</code></td></tr>
+        <tr><td>맥: Dock 에서 튀기만 하고 안 열림 / «확인할 수 없습니다» / «손상되었기 때문에 열 수 없습니다»</td><td>애플 인증을 받지 않은 앱을 브라우저로 받으면 macOS 가 막습니다. 터미널에서<br><code>xattr -dr com.apple.quarantine /Applications/KluZTD.app</code><br>그래도 안 되면 아래 <a href="#reinstall">깨끗하게 다시 설치</a>.</td></tr>
+        <tr><td>맥: 튀다가 «응답 없음» → 강제 종료</td><td>처음에 안 열린 앱이 뒤에서 멈춘 채 남아 있으면, 새로 열어도 그쪽으로 넘어가 버립니다 → <a href="#reinstall">깨끗하게 다시 설치</a>.</td></tr>
         <tr><td>윈도우: «Windows의 PC 보호» 파란 창</td><td>서명하지 않은 앱이라 그렇습니다. <b>추가 정보 → 실행</b>. 백신이 막으면 예외로 추가하세요.</td></tr>
         <tr><td>«로컬 서버를 열지 못했습니다 (포트 47321)»</td><td>앱이 이미 켜져 있거나 다른 프로그램이 그 포트를 씁니다. 앱을 완전히 종료(맥 <kbd>⌘</kbd> <kbd>Q</kbd>, 윈도우 <b>파일 → 끝내기</b>) 후 다시 실행. 확인: 맥 <code>lsof -i :47321</code>, 윈도우 <code>netstat -ano | findstr 47321</code></td></tr>
         <tr><td><code>pnpm install</code> 후 «Electron failed to install correctly»</td><td><code>node node_modules/electron/install.js</code> 를 한 번 실행</td></tr>
@@ -416,6 +418,29 @@ pnpm dev          <span class="c"># http://localhost:5173 — 코드 고치면 �
         <tr><td>오래된 완료 항목이 안 보임</td><td>정상입니다. 7일 지난 완료 항목은 <a href="#archive">아카이브</a>에 있어요.</td></tr>
         <tr><td>저장 점이 계속 주황</td><td>브라우저 모드에서 <code>pnpm dev</code> 터미널이 꺼졌는지 확인. 다시 켜면 자동으로 합쳐 저장합니다.</td></tr>
       </table></div>
+
+      <h3 id="reinstall">맥: 깨끗하게 다시 설치</h3>
+      <p>설치했는데 안 열릴 때, 남아 있는 것을 전부 지우고 처음부터 다시 설치합니다. <b>터미널</b>(Spotlight 에서 «터미널» 검색)을 열고 아래를 <b>통째로</b> 붙여 넣은 뒤 <kbd>Enter</kbd>.</p>
+<pre><code>pkill -9 -f "KluZTD.app" ; sleep 1
+sudo rm -rf /Applications/KluZTD.app \
+  ~/Library/Application\ Support/KluZTD \
+  ~/Library/Caches/kr.kluz.kluztd ~/Library/Caches/KluZTD \
+  ~/Library/Saved\ Application\ State/kr.kluz.kluztd.savedState \
+  ~/Library/Preferences/kr.kluz.kluztd.plist
+curl -fsSL https://xxrthscrclz.github.io/KluZTD/install.sh | bash</code></pre>
+      <ol class="steps">
+        <li><strong>첫 줄</strong> — 뒤에서 멈춰 있는 KluZTD 를 강제로 끕니다.</li>
+        <li><strong>둘째 줄</strong> — 앱과 남은 설정·캐시·데이터 폴더를 지웁니다. <code>Password:</code> 가 나오면 맥 로그인 암호 입력 (화면에 안 보이는 게 정상).</li>
+        <li><strong>셋째 줄</strong> — 최신 버전을 다시 받아 설치하고 엽니다.</li>
+      </ol>
+      <div class="note danger"><strong>둘째 줄은 KluZTD 데이터(할 일)도 지웁니다</strong>아직 아무것도 안 적은 맥이면 괜찮지만, 쓰던 맥이라면 먼저 <code>~/Library/Application Support/KluZTD/kluztd.json</code> 을 다른 곳에 복사해 두세요 (<a href="#data">데이터 · 백업</a>).</div>
+
+      <h3 id="diagnose">그래도 안 열리면 — 원인 확인</h3>
+      <p>터미널에 아래를 붙여 넣고, 나온 화면을 캡처해서 보내 주세요. macOS 버전, 칩 종류, 앱이 안 열릴 때 내는 실제 오류가 나옵니다. 글자가 어느 정도 나오면 <kbd>Ctrl</kbd> <kbd>C</kbd> 로 멈춥니다.</p>
+<pre><code>sw_vers -productVersion; uname -m
+xattr -l /Applications/KluZTD.app
+codesign --verify --deep --strict /Applications/KluZTD.app &amp;&amp; echo SIG_OK
+/Applications/KluZTD.app/Contents/MacOS/KluZTD</code></pre>
     </section>
 
     <footer>
