@@ -2,7 +2,7 @@
   "name": "kluztd",
   "productName": "KluZTD",
   "private": true,
-  "version": "2.0.1",
+  "version": "2.0.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -88,7 +88,9 @@
         "dir",
         "dmg"
       ],
-      "identity": "-"
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
     },
     "npmRebuild": false,
     "win": {
