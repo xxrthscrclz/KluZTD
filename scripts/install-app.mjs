@@ -26,9 +26,17 @@ if (process.platform === 'darwin') {
   step('켜져 있는 KluZTD 종료');
   try {
     execSync(`osascript -e 'if application "KluZTD" is running then tell application "KluZTD" to quit'`);
-    execSync('sleep 1');
   } catch {
     /* 안 켜져 있음 */
+  }
+  // 완전히 꺼질 때까지 (최대 10초) — 덜 꺼진 채로 새 앱을 열면 한 개만 뜨는 잠금에 걸려 바로 닫힌다
+  for (let i = 0; i < 20; i++) {
+    try {
+      execSync('pgrep -f "KluZTD.app/Contents/MacOS/KluZTD$"', { stdio: 'ignore' });
+      execSync('sleep 0.5');
+    } catch {
+      break; // 프로세스 없음
+    }
   }
 
   const target = '/Applications/KluZTD.app';
