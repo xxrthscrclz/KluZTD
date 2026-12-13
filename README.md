@@ -42,6 +42,12 @@
 
 ## 실행
 
+### 설치 (가장 쉬움)
+
+- **다운로드**: [macOS Apple 칩](https://github.com/xxrthscrclz/KluZTD/releases/latest/download/KluZTD-mac-arm64.dmg) · [macOS Intel](https://github.com/xxrthscrclz/KluZTD/releases/latest/download/KluZTD-mac-x64.dmg) · [Windows](https://github.com/xxrthscrclz/KluZTD/releases/latest/download/KluZTD-Windows-Setup.exe) — 애플 인증 없는 앱이라 맥은 처음에 «시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기».
+- **git clone 했다면**: `KluZTD 앱 설치.command`(맥) / `KluZTD 앱 설치.cmd`(윈도우) 더블클릭 → 빌드·설치·실행까지. 터미널로는 `pnpm install && pnpm app:install`. `git pull` 후 다시 누르면 업데이트.
+- 새 버전 배포: `pnpm app:dmg && pnpm app:win` 후 `release/KluZTD-mac-*.dmg`, `release/KluZTD-Windows-Setup.exe` 를 GitHub Release 에 올린다 (파일 이름이 고정이라 위 링크가 늘 최신을 가리킴).
+
 ### 맥 앱 (Electron)
 
 ```bash
@@ -50,7 +56,7 @@ pnpm app:dist                                         # release/mac-arm64/KluZTD
 ditto release/mac*/KluZTD.app /Applications/KluZTD.app
 ```
 
-- `pnpm app` 개발 중 바로 실행 · `pnpm app:dmg` 설치 파일(DMG). 코드 서명은 하지 않는다 — 다른 맥에서는 처음에 우클릭 → 열기.
+- `pnpm app` 개발 중 바로 실행 · `pnpm app:dmg` 설치 파일(DMG). 애플 인증 없이 ad-hoc 서명만 한다 — 다른 맥에서는 처음에 «그래도 열기».
 - 앱 안에서 `127.0.0.1:47321` 로컬 서버가 `dist` 와 데이터 API 를 함께 제공한다 (오리진이 바뀌면 캐시·설정이 날아가서 포트 고정).
 - 데이터: `~/Library/Application Support/KluZTD/kluztd.json` (+ `backups/`). 메뉴 «데이터 → 데이터 폴더 열기». **브라우저 모드의 `data/kluztd.json` 과는 다른 파일이다.**
 - 앱에서는 PWA 서비스워커를 쓰지 않는다 (업데이트 직후 옛 화면이 뜨는 걸 막으려고).
@@ -58,7 +64,7 @@ ditto release/mac*/KluZTD.app /Applications/KluZTD.app
 ### 윈도우 앱 (Electron)
 
 ```bash
-pnpm app:win        # release/KluZTD-Setup-<버전>.exe (x64, 맥에서도 Wine 없이 만들어짐)
+pnpm app:win        # release/KluZTD-Windows-Setup.exe (x64, 맥에서도 Wine 없이 만들어짐)
 ```
 
 - NSIS 설치 파일: 사용자 계정에 설치(관리자 권한 X), 설치 위치 선택, 시작 메뉴·바탕화면 바로가기. 서명하지 않아 SmartScreen 에서 «추가 정보 → 실행».
