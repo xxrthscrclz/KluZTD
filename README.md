@@ -47,14 +47,14 @@
 - **맥 한 줄 설치 (추천)**: 터미널에 `curl -fsSL https://xxrthscrclz.github.io/KluZTD/install.sh | bash` — 최신 dmg 를 받아 `/Applications` 에 설치. curl 로 받으면 격리 표시가 안 붙어 공증 없이도 바로 열린다. 다시 실행하면 업데이트.
 - **다운로드**: [macOS Apple 칩](https://github.com/xxrthscrclz/KluZTD/releases/latest/download/KluZTD-mac-arm64.dmg) · [macOS Intel](https://github.com/xxrthscrclz/KluZTD/releases/latest/download/KluZTD-mac-x64.dmg) · [Windows](https://github.com/xxrthscrclz/KluZTD/releases/latest/download/KluZTD-Windows-Setup.exe) — 애플 공증이 없어 맥은 막힌다 — «시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기», 안 되면 `xattr -dr com.apple.quarantine /Applications/KluZTD.app`.
 - **git clone 했다면**: `KluZTD 앱 설치.command`(맥) / `KluZTD 앱 설치.cmd`(윈도우) 더블클릭 → 빌드·설치·실행까지. 터미널로는 `pnpm install && pnpm app:install`. `git pull` 후 다시 누르면 업데이트.
-- 새 버전 배포: `pnpm app:dmg && pnpm app:win` 후 `release/KluZTD-mac-*.dmg`, `release/KluZTD-Windows-Setup.exe` 를 GitHub Release 에 올린다 (파일 이름이 고정이라 위 링크가 늘 최신을 가리킴).
+- 새 버전 배포: `pnpm app:dmg && pnpm app:win` 후 `release.noindex/KluZTD-mac-*.dmg`, `release.noindex/KluZTD-Windows-Setup.exe` 를 GitHub Release 에 올린다 (파일 이름이 고정이라 위 링크가 늘 최신을 가리킴).
 
 ### 맥 앱 (Electron)
 
 ```bash
 pnpm install
-pnpm app:dist                                         # release/mac-arm64/KluZTD.app
-ditto release/mac*/KluZTD.app /Applications/KluZTD.app
+pnpm app:dist                                         # release.noindex/mac-arm64/KluZTD.app
+ditto release.noindex/mac*/KluZTD.app /Applications/KluZTD.app
 ```
 
 - `pnpm app` 개발 중 바로 실행 · `pnpm app:dmg` 설치 파일(DMG). 애플 인증 없이 ad-hoc 서명만 한다 — 다른 맥에서는 처음에 «그래도 열기».
@@ -65,7 +65,7 @@ ditto release/mac*/KluZTD.app /Applications/KluZTD.app
 ### 윈도우 앱 (Electron)
 
 ```bash
-pnpm app:win        # release/KluZTD-Windows-Setup.exe (x64, 맥에서도 Wine 없이 만들어짐)
+pnpm app:win        # release.noindex/KluZTD-Windows-Setup.exe (x64, 맥에서도 Wine 없이 만들어짐)
 ```
 
 - NSIS 설치 파일: 사용자 계정에 설치(관리자 권한 X), 설치 위치 선택, 시작 메뉴·바탕화면 바로가기. 서명하지 않아 SmartScreen 에서 «추가 정보 → 실행».

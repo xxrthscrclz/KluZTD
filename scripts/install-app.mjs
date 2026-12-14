@@ -2,8 +2,8 @@
  * 앱을 빌드해서 이 컴퓨터에 설치한다.  `pnpm app:install`
  * (더블클릭용: macOS `KluZTD 앱 설치.command`, Windows `KluZTD 앱 설치.cmd`)
  *
- * - macOS:   release/mac*\/KluZTD.app → /Applications/KluZTD.app (켜져 있으면 끄고 바꾼 뒤 다시 연다)
- * - Windows: release/KluZTD-Windows-Setup.exe 를 실행 (설치 마법사)
+ * - macOS:   release.noindex/mac*\/KluZTD.app → /Applications/KluZTD.app (켜져 있으면 끄고 바꾼 뒤 다시 연다)
+ * - Windows: release.noindex/KluZTD-Windows-Setup.exe 를 실행 (설치 마법사)
  * 데이터 파일은 앱 밖에 있어서 다시 설치해도 그대로다.
  */
 import { execSync, spawn } from 'node:child_process';
@@ -19,9 +19,9 @@ if (process.platform === 'darwin') {
   run('pnpm app:dist');
 
   const built = ['mac-arm64', 'mac', 'mac-universal']
-    .map((d) => path.join(root, 'release', d, 'KluZTD.app'))
+    .map((d) => path.join(root, 'release.noindex', d, 'KluZTD.app'))
     .find((p) => fs.existsSync(p));
-  if (!built) throw new Error('release/ 에서 KluZTD.app 을 찾지 못했습니다');
+  if (!built) throw new Error('release.noindex/ 에서 KluZTD.app 을 찾지 못했습니다');
 
   step('켜져 있는 KluZTD 종료');
   try {
@@ -54,8 +54,8 @@ if (process.platform === 'darwin') {
 } else if (process.platform === 'win32') {
   step('설치 파일 빌드 (2~3분)');
   run('pnpm app:win');
-  const setup = path.join(root, 'release', 'KluZTD-Windows-Setup.exe');
-  if (!fs.existsSync(setup)) throw new Error('release\\KluZTD-Windows-Setup.exe 를 찾지 못했습니다');
+  const setup = path.join(root, 'release.noindex', 'KluZTD-Windows-Setup.exe');
+  if (!fs.existsSync(setup)) throw new Error('release.noindex\\KluZTD-Windows-Setup.exe 를 찾지 못했습니다');
   step('설치 마법사 실행');
   spawn(setup, { detached: true, stdio: 'ignore' }).unref();
   console.log('\n✓ 설치 마법사를 따라 진행하세요. 끝나면 시작 메뉴·바탕화면의 KluZTD 로 엽니다.');

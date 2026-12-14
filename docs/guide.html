@@ -228,14 +228,14 @@
 cd KluZTD</code></pre></li>
         <li><strong>의존성 설치</strong> — Electron 본체도 이때 함께 내려받습니다 (1~3분).
 <pre><code>pnpm install</code></pre></li>
-        <li><strong>앱 빌드</strong> — <code>release/</code> 폴더에 <code>KluZTD.app</code> 이 생깁니다.
+        <li><strong>앱 빌드</strong> — <code>release.noindex/</code> 폴더에 <code>KluZTD.app</code> 이 생깁니다.
 <pre><code>pnpm app:dist</code></pre></li>
         <li><strong>응용 프로그램 폴더로 옮기기</strong>
 <pre><code><span class="c"># Apple Silicon 은 mac-arm64, Intel 맥은 mac 폴더</span>
-ditto release/mac*/KluZTD.app /Applications/KluZTD.app</code></pre>
+ditto release.noindex/mac*/KluZTD.app /Applications/KluZTD.app</code></pre>
           이제 Launchpad · Spotlight 에서 <b>KluZTD</b> 로 실행합니다. Dock 에 두려면 실행 중인 아이콘 우클릭 → 옵션 → Dock 에 유지.</li>
       </ol>
-      <div class="note info"><strong>설치 파일(DMG)로 나눠 주고 싶다면</strong><code>pnpm app:dmg</code> → <code>release/KluZTD-mac-arm64.dmg</code>, <code>KluZTD-mac-x64.dmg</code>. 받은 사람은 처음 한 번 <b>그래도 열기</b>가 필요합니다 (<a href="#download-file">파일로 다운로드</a> 참고).</div>
+      <div class="note info"><strong>설치 파일(DMG)로 나눠 주고 싶다면</strong><code>pnpm app:dmg</code> → <code>release.noindex/KluZTD-mac-arm64.dmg</code>, <code>KluZTD-mac-x64.dmg</code>. 받은 사람은 처음 한 번 <b>그래도 열기</b>가 필요합니다 (<a href="#download-file">파일로 다운로드</a> 참고).</div>
 
       <h3 id="windows">터미널로 빌드 (윈도우)</h3>
       <p>맥과 같은 앱입니다. 설치 파일(<code>KluZTD-Windows-Setup.exe</code>)을 만들어 실행하면 시작 메뉴와 바탕화면에 <b>KluZTD</b> 가 생기고, 그다음부터는 더블클릭으로 바로 열립니다. pnpm 이나 Node 는 설치 파일을 <b>만들 때만</b> 필요하고, 쓰는 사람은 필요 없습니다.</p>
@@ -244,7 +244,7 @@ ditto release/mac*/KluZTD.app /Applications/KluZTD.app</code></pre>
 <pre><code>git clone https://github.com/xxrthscrclz/KluZTD.git
 cd KluZTD
 pnpm install
-pnpm app:win      <span class="c"># → release/KluZTD-Windows-Setup.exe</span></code></pre>
+pnpm app:win      <span class="c"># → release.noindex/KluZTD-Windows-Setup.exe</span></code></pre>
           맥에서 만들어 윈도우 쓰는 사람에게 <code>.exe</code> 파일 하나만 전해 줘도 됩니다.</li>
         <li><strong>설치</strong> — <code>KluZTD-Windows-Setup.exe</code> 더블클릭. 서명하지 않은 앱이라 «Windows의 PC 보호» 파란 창이 뜨면 <b>추가 정보 → 실행</b>. 설치 위치를 고를 수 있고, 관리자 권한은 필요 없습니다 (내 계정에만 설치).</li>
         <li><strong>실행</strong> — 시작 메뉴 · 바탕화면의 <b>KluZTD</b>. 작업 표시줄에 두려면 실행 중인 아이콘 우클릭 → <b>작업 표시줄에 고정</b>.</li>
